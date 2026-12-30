@@ -471,6 +471,22 @@ body.xlock{overflow:hidden}
   body.exporting #print{position:static;left:auto}
 }
 </style>
+<style>
+.units~*,.blk{scroll-margin-top:150px}
+#doo7a{display:block;margin:10px auto 0;min-width:7.5rem}
+.units{columns:3 260px;column-gap:14px;margin-top:18px}
+.unit{break-inside:avoid;margin-bottom:14px}
+.unit{--band:var(--p-blue);min-width:0;background:var(--surface);border:1px solid var(--dp-color-rule);border-top:8px solid var(--band);border-radius:18px;padding:12px;box-shadow:var(--shadow);animation:fade .4s ease backwards}
+.unit.g1{--band:var(--p-orange)}.unit.g2{--band:var(--p-teal)}.unit.g3{--band:var(--p-red)}
+.unit h2{font-size:1.5rem;text-align:center;margin:0 0 8px}
+.unit ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.unit button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;color:var(--text);background:color-mix(in srgb,var(--band) 9%,transparent);border:1px solid transparent;border-radius:12px;padding:6px 10px;transition:transform var(--t),border-color var(--t),background var(--t)}
+.unit button:hover{border-color:var(--band);background:color-mix(in srgb,var(--band) 18%,transparent);transform:translateX(3px)}
+.unit .ut{flex:1;min-width:0;line-height:1.25}
+.unit .ut b{display:block;font-weight:700;font-size:.92rem}
+.unit .ut small{display:block;font-size:.72rem;color:var(--muted)}
+.unit .uc{flex-shrink:0;max-width:40%;text-align:right;font-size:.68rem;color:var(--muted)}
+</style>
 </head>
 <body>
 <header class="top">
@@ -608,12 +624,12 @@ function progressHTML(c,secId,i){
     if(s.id===secId){pct=(i+1)/s.points*100;idx=before+i+1;}
     else if(cur>k)pct=100;
     const pk=c.n+'|'+s.id,pw=prevW[pk]||0;prevW[pk]=pct;
-    segs+='<div class="seg'+(s.id===secId?' cur':'')+'" style="flex:'+s.points+'" title="'+s.id+' '+esc(s.t)+'"><div class="fill" style="width:'+pw+'%" data-w="'+pct+'"></div></div>';
-    lbls+='<span class="'+(s.id===secId?'cur':'')+'" style="flex:'+s.points+'">'+(c.tips?(k?k:'General'):s.id)+'</span>';
+    segs+='<div class="seg'+(s.id===secId?' cur':'')+'" style="flex:'+s.points+'" title="'+(c.unit?'':s.id+' ')+esc(s.t)+'"><div class="fill" style="width:'+pw+'%" data-w="'+pct+'"></div></div>';
+    lbls+='<span class="'+(s.id===secId?'cur':'')+'" style="flex:'+s.points+'">'+(c.unit?k+1:c.tips?(k?k:'General'):s.id)+'</span>';
     before+=s.points;
   });
-  return '<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+before+'" aria-valuenow="'+idx+'" aria-label="Chapter '+c.n+' progress">'+
-   '<div class="cap">'+(c.tips?'Tips progress: topic '+idx+' out of '+before:'Chapter '+c.n+' progress: syllabus point '+idx+' of '+before)+'</div><div class="row">'+segs+'</div><div class="lbls">'+lbls+'</div></div>';
+  return '<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+before+'" aria-valuenow="'+idx+'" aria-label="'+(c.unit?c.t:'Chapter '+c.n)+' progress">'+
+   '<div class="cap">'+(c.tips?'Tips progress: topic '+idx+' out of '+before:(c.unit?c.t:'Chapter '+c.n)+' progress: syllabus point '+idx+' of '+before)+'</div><div class="row">'+segs+'</div><div class="lbls">'+lbls+'</div></div>';
 }
 
 function bulletsHTML(list,ol){
@@ -888,8 +904,8 @@ function slideView(c,secId,i,mode){
   i=Math.max(0,Math.min(list.length-1,i));
   const s=list[i],base=c.base||'#ch'+c.n;
   const si=c.sections.findIndex(x=>x.id===secId),nextSec=c.sections[si+1]&&c.sections[si+1].built?c.sections[si+1]:null,prevSec=si>0&&c.sections[si-1].built?c.sections[si-1]:null;
-  setBack(()=>go(base));
-  app.innerHTML='<p class="ctx">'+(c.tips?'General Tips':'Chapter '+c.n)+' &middot; '+(c.tips?(sec.lab==='General'?esc(sec.t):'Examiner insights'):secId+' '+esc(sec.t))+'</p>'+
+  setBack(()=>go(c.home||base));
+  app.innerHTML='<p class="ctx">'+(c.unit?c.t:c.tips?'General Tips':'Chapter '+c.n)+' &middot; '+(c.unit?esc(sec.t):c.tips?(sec.lab==='General'?esc(sec.t):'Examiner insights'):secId+' '+esc(sec.t))+'</p>'+
     progressHTML(c,secId,i)+
     '<h2 class="slide-h"><span class="num">'+s.num+'</span>'+esc(s.title)+'</h2>'+cardTabs(s.num,mode)+'<div id="blks"></div>'+
     '<div class="navbar"><button class="btn ghost rip" type="button" id="prev"'+(i===0&&!prevSec?' disabled':'')+'>&larr; '+(i===0&&prevSec?'Back to '+(prevSec.lab||prevSec.id):'Previous')+'</button>'+
@@ -907,9 +923,105 @@ function slideView(c,secId,i,mode){
   window.scrollTo(0,0);
 }
 
+
+/* ---- Doo7a: 5 units. A point is [section, index]. A link row opens a point that another row holds. ---- */
+const DOO7A=[
+ ['Unit 1',[
+  ['Types of computers','','1.4:0 1.4:1'],
+  ['Internal Hardware','','1.1:0 1.2:0'],
+  ['Memory and Backing','Main memory, backing storage','1.2:1 1.2:3 3.1:0 3.1:1 3.1:2 3.1:3 3.2:0 3.2:1 3.2:2 3.2:3'],
+  ['Input Devices','General, direct data entry','1.2:2 2.1:0 2.1:1 2.1:2 2.1:3 2.1:4 2.2:0 2.2:1'],
+  ['Output Devices','','2.3:0 2.3:1 2.3:2 2.3:3'],
+  ['Software','Application, system, copyrights','1.1:1 1.3:0 9.2:0']]],
+ ['Unit 2',[
+  ['Network Types','','4.1:4'],
+  ['Network Requirements','Hardware, software','4.1:0 4.1:1 4.1:2 4.1:3'],
+  ['Network Gains','Communication, websites, information research','6.1:0 6.1:1 10.1:0 4.2:4 10.2:0'],
+  ['Network Risks','Hacking, virus, spyware, phishing, DPA, e-safety','8.3:0 4.2:3 4.2:0 4.2:1 4.2:2 8.3:1 8.2:0 8.2:1']]],
+ ['Unit 3',[
+  ['Banking','','6.6:0 6.6:1'],
+  ['Modelling','','6.2:0'],
+  ['Online booking','','6.5:0'],
+  ['Microprocessor','Control system, measurement system','1.1:2 6.3:0 5.1:0'],
+  ['Robotics','','>6.3:0>Robots in manufacture'],
+  ['Retail Application','','6.9:0 6.9:1'],
+  ['Satellite Navigation System','','6.11:0'],
+  ['ANPR','','6.10:0'],
+  ['Health & Safety','Health, safety','5.2:0 8.1:0'],
+  ['Computer in Medicine','','6.7:0 6.7:1'],
+  ['Emerging Technology','','1.5:0'],
+  ['School Management System','','6.4:0']]],
+ ['Unit 4',[
+  ['Analysis','','7.1:0'],
+  ['Design and Development','','7.2:0'],
+  ['Testing','','7.3:0'],
+  ['Implementation','','7.4:0'],
+  ['Documentation','','7.5:0'],
+  ['Evaluation','','7.6:0'],
+  ['Expert System','','6.8:0']]],
+ ['Practical',[
+  ['Access','','18.1:0 18.2:0 18.3:0'],
+  ['Excel','','20.1:0 20.2:0 20.3:0 16.1:0'],
+  ['Word','','17.1:0 13.1:0 13.2:0 13.3:0 14.1:0 15.1:0 15.2:0'],
+  ['Extra','','9.1:0 11.1:0 11.2:0 12.1:0'],
+  ['Sharepoint','','21.1:0 21.2:0 21.3:0'],
+  ['Powerpoint','','19.1:0 19.1:1']]]
+];
+const UNITS=DOO7A.map(([name,rows],u)=>{
+  const c={n:'u'+(u+1),unit:true,base:'#u'+(u+1),home:'#doo7a',t:name,built:true,sections:[],rows:[]};
+  rows.forEach(([t,sub,refs])=>{
+    if(refs[0]==='>'){c.rows.push({t,sub,link:refs.slice(1).split('>')});return;}
+    const id=c.n+'-'+c.sections.length,pts=refs.split(' ').map(r=>r.split(':'));
+    SLIDES[id]=pts.map(([s,i])=>SLIDES[s][+i]);
+    const s={id,t,lab:t,points:pts.length,built:true,from:pts};
+    c.sections.push(s);
+    c.rows.push({t,sub,s,chs:[...new Set(pts.map(p=>+p[0].split('.')[0]))]});
+  });
+  return c;
+});
+let xjump=null;
+function dooButton(on){
+  const b=document.createElement('button');b.type='button';b.id='doo7a';b.className='btn rip'+(on?'':' ghost');
+  b.textContent='Doo7a';b.setAttribute('aria-pressed',String(on));b.onclick=()=>go(on?'#':'#doo7a');
+  app.querySelector('.page-title').after(b);
+}
+function unitsView(){
+  allBtn.hidden=true;setBack(null);
+  app.innerHTML='<h1 class="page-title">IGCSE ICT 0417 Notes</h1><div class="units" id="cl"></div>';
+  const cl=document.getElementById('cl');
+  UNITS.forEach((c,u)=>{
+    const card=document.createElement('section');card.className='unit g'+u%4;card.style.animationDelay=(u*60)+'ms';
+    card.innerHTML='<h2>'+esc(c.t)+'</h2><ol></ol>';
+    c.rows.forEach(r=>{
+      const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+      const chs=r.chs||[+r.link[0].split(':')[0].split('.')[0]];
+      b.innerHTML='<span class="ut"><b>'+esc(r.t)+'</b>'+(r.sub?'<small>'+esc(r.sub)+'</small>':'')+'</span><span class="uc">Ch '+chs.join(', ')+'</span>';
+      b.onclick=()=>{
+        if(r.s)return go(c.base+'/s'+r.s.id+'/0');
+        const [sec,i]=r.link[0].split(':');
+        for(const k of UNITS)for(const s of k.sections){const n=s.from.findIndex(p=>p[0]===sec&&p[1]===i);
+          if(n>=0){xjump=r.link[1];return go(k.base+'/s'+s.id+'/'+n);}}
+      };
+      li.appendChild(b);card.querySelector('ol').appendChild(li);
+    });
+    cl.appendChild(card);
+  });
+  dooButton(true);
+  window.scrollTo(0,0);
+}
 function render(){
   const p=location.hash.replace(/^#/,'').split('/');
   if(p[0]==='tips'&&typeof TIPSCH!=='undefined'){if(p[1]&&p[1][0]==='s'){const id=p[1].slice(1);if(SLIDES[id])return slideView(TIPSCH,id,parseInt(p[2]||'0',10)||0);}return sectionView(TIPSCH);}
+  const um=/^u([1-5])$/.exec(p[0]||'');
+  if(um){
+    const u=UNITS[um[1]-1],id=p[1]&&p[1].slice(1);
+    if(id&&u.sections.some(s=>s.id===id)){
+      slideView(u,id,parseInt(p[2]||'0',10)||0,p[3]);
+      if(xjump){const t=[...document.querySelectorAll('#blks .bt')].find(x=>x.textContent===xjump);xjump=null;if(t)t.closest('.blk').scrollIntoView();}
+      return;
+    }
+  }
+  if(um||p[0]==='doo7a')return unitsView();
   const m=/^ch(\d+)$/.exec(p[0]||'');
   const c=m&&chapterById(parseInt(m[1],10));
   if(c&&c.built){
@@ -920,6 +1032,7 @@ function render(){
     return sectionView(c);
   }
   homeView();
+  dooButton(false);
 }
 
 /* TIPS DATA AND TIPSCH GO HERE (section 8) */
